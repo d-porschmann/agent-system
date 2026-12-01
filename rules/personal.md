@@ -152,6 +152,30 @@ Never:
 
 ---
 
+# Hard rule: update before you create a branch
+
+Before creating a new branch, bring the repository it is created in up to
+date first. That can be a project or a module with its own repository.
+This rule has no exceptions.
+
+Always:
+
+- Check that the working tree is clean, and stop and ask when it is not.
+- Run `git fetch` on the remote of that repository first.
+- Create the branch from the fresh remote base branch, without tracking it:
+  `git checkout --no-track -b <branch> <remote>/<base>`.
+- Check afterwards that no install step is needed, for example when the
+  lock file differs from the previous checkout.
+- Report the base branch and the commit the new branch starts from.
+
+Never:
+
+- Create a branch from a local base branch that may be behind the remote.
+- Let a new branch track its base branch. A plain `git push` then targets
+  the base branch, which is usually protected.
+
+---
+
 # Hard rule: leave existing code alone
 
 Only change what the current fix needs. Small cleanups in untouched lines

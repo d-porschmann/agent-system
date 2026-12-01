@@ -2,6 +2,7 @@
 name: reviewer
 description: Use after implementing code changes to review modified files for Drupal coding standards, complexity, and comment quality before committing.
 mode: subagent
+model: github-copilot/claude-sonnet-5.5#high
 ---
 
 # Subagent: Code Quality Reviewer
