@@ -21,12 +21,33 @@ Layer 1 and 2 must not mention a specific employer, project or client.
 | Path | What |
 |---|---|
 | `rules/*.md` | Always loaded, keep them short |
+| `rules/knowledge.md` | How agents propose and keep knowledge |
 | `skills/<id>/SKILL.md` | Only loaded when the task needs it |
 | `agents/<id>.md` | Agents, linked into `~/.config/opencode/agents` |
+| `plugins/project-knowledge` | Adds `<dir>/<project>.md` to every request in that project |
 | `bin/check-boundaries.sh` | Fails when work information ends up here |
 
 Rule of thumb: if something is only needed now and then, it is a skill, not
 a rule. Rules cost context in every session.
+
+## Knowledge per project
+
+Agents do not remember anything between sessions. Knowledge files do. The
+`project-knowledge` plugin loads `<directory>/<project>.md` automatically,
+where `<project>` is the folder name of the checkout. Enable it in any
+`opencode.jsonc`:
+
+```jsonc
+"plugins": [
+  {
+    "package": "/home/<user>/agent-system/plugins/project-knowledge",
+    "options": { "directories": ["~/path/to/knowledge"] }
+  }
+]
+```
+
+`rules/knowledge.md` describes how agents propose additions: with a status
+per entry, and only written after approval.
 
 ## Why work rules are not here
 
