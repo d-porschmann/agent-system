@@ -1,34 +1,38 @@
 ---
 name: charles-proxy
-description: Inspect or export HTTP traffic recorded by Charles Proxy on this machine (port 8888), for example to see which requests a browser or ddev site sends.
+description: Record and read HTTP traffic with Charles Proxy on this machine (port 8888), with tokens, cookies and personal data masked. Use when David wants to see which requests a browser or ddev site sends, or says "neem verkeer op".
 ---
 
-# HTTP traffic inspection
+# HTTP traffic with Charles
 
-Charles Proxy runs on WSL and listens on port 8888.
-Its web interface is only reachable through the proxy itself:
+Always use `scripts/traffic.py` (next to this file). It masks tokens,
+cookies, passwords, JWTs, IBANs and national ID numbers before you see
+anything. Never read Charles exports directly, and never print the login
+from `~/.charles.config`.
 
-    curl -s -x http://127.0.0.1:8888 http://control.charles/
+## Typical flow
 
-The `/session/export-*` endpoints need HTTP basic auth. Without credentials they
-answer 401, and the response body confusingly contains the text "404 Not Found".
-Always check the real status code with `curl -i`, not the body. The username and
-password live in `~/.charles.config` under `remoteControlConfiguration`.
+1. `scripts/traffic.py start --clear` starts a fresh recording.
+2. Ask David to reproduce the flow, and wait until he says he is done.
+3. `scripts/traffic.py stop` saves a masked copy and stops recording.
+4. `scripts/traffic.py summary --host <part of host>` gives one line per
+   request. `scripts/traffic.py show <N>` shows headers and bodies of one.
+5. Explain what happened in plain language: which calls, in which order,
+   what failed and why.
 
-Reading the recorded traffic from the command line does work:
+Masked copies stay in `/tmp/opencode/charles/`.
 
-    curl -s -u USER:PASS -x http://127.0.0.1:8888 \
-      http://control.charles/session/export-har -o sessie.har
+## Good to know
 
-Other verified endpoints: `/session/export-json`, `/session/export-csv`,
-`/session/download`, `/session/clear`, `/recording/start`, `/recording/stop`.
-Clearing the session first keeps an export small and focused on one flow.
-
-Charles also has a command line mode (`charles --headless`) plus `convert` and
-`filter` subcommands for reshaping saved sessions. Headless starts with
-recording switched off, so call `/recording/start` before capturing anything.
-
-Charles only sees traffic from clients that are configured to use it. Server to
-server calls from a ddev container do not pass through it unless
-`$settings['http_client_config']['proxy']` is set. Always check that first
-before assuming the traffic is visible.
+- Headless Charles starts with recording switched off, and only exports
+  while recording. That is why `stop` exports first.
+- `start --clear` throws away the current Charles session. Only clear when
+  David starts a new flow.
+- Charles only sees traffic from clients that use it as proxy. Server to
+  server calls from a ddev container do not pass through it unless
+  `$settings['http_client_config']['proxy']` is set. Check that first
+  before assuming the traffic is visible.
+- Without login, the web interface answers 401 with a body that says
+  "404 Not Found". Check the status code, not the body.
+- Charles also has `charles convert` and `charles filter` to reshape saved
+  sessions.
