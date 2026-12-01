@@ -1,7 +1,7 @@
 # agent-system
 
-My personal rules and knowledge for AI coding assistants. One source,
-shared between OpenCode and Claude Code.
+My personal rules and knowledge for AI coding assistants. Built for
+OpenCode, written in plain Markdown so other tools can be added later.
 
 ## Layers
 
@@ -13,6 +13,20 @@ shared between OpenCode and Claude Code.
 
 A higher layer may build on a lower one, never the other way around.
 Layer 1 and 2 must not mention a specific employer, project or client.
+`bin/check-boundaries.sh` checks this, and runs on every commit through
+`.githooks/pre-commit`.
+
+## Contents
+
+| Path | What |
+|---|---|
+| `rules/*.md` | Always loaded, keep them short |
+| `skills/<id>/SKILL.md` | Only loaded when the task needs it |
+| `agents/<id>.md` | Agents, linked into `~/.config/opencode/agents` |
+| `bin/check-boundaries.sh` | Fails when work information ends up here |
+
+Rule of thumb: if something is only needed now and then, it is a skill, not
+a rule. Rules cost context in every session.
 
 ## Why work rules are not here
 
@@ -20,8 +34,37 @@ Work information does not belong in a personal repository. Keeping it out
 also means this system can be reused for other projects later without
 cleaning it up first.
 
-Work rules live next to the work projects instead, in `~/projects/AGENTS.md`.
+Work rules live in a separate local repository, `~/agent-work`, linked
+into `~/projects`.
 
-## How the tools load this
+## How OpenCode loads this
 
-To do.
+In `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+"instructions": ["~/agent-system/rules/*.md"],
+"skills": ["~/agent-system/skills"],
+```
+
+Agents are linked one by one:
+
+```bash
+ln -s ~/agent-system/agents/reviewer.md ~/.config/opencode/agents/reviewer.md
+```
+
+## Setting this up on a new machine
+
+```bash
+git clone https://github.com/d-porschmann/agent-system.git ~/agent-system
+cd ~/agent-system && git config core.hooksPath .githooks
+```
+
+Then add the two config lines and the agent links above.
+
+## Checking what is loaded
+
+```bash
+opencode debug agents
+```
+
+Or ask a new session: "List every 'Instructions from:' path in your context."

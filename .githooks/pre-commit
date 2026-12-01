@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Block commits that would put work information in this repository.
+exec bin/check-boundaries.sh
