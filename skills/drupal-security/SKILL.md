@@ -39,6 +39,10 @@ scripts/sa-check.py <repo> --ref live=<tag> --ref acceptance=<tag> --ref main=or
   module named `drupal/<x>` can share its name with a drupal.org project.
 - A fix that is on the main branch but not in the environment's tag means
   "waiting for a release", not "write a new fix".
+- In zsh, write `git show "${ref}:composer.lock"`, not `"$ref:composer.lock"`.
+  zsh reads `:c` after a variable as a modifier, so the second form silently
+  reads nothing. Count the packages found, so an empty read is not mistaken
+  for "not affected". [verified 2026-12-02]
 
 ## Judging an advisory
 
