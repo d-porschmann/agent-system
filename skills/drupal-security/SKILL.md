@@ -5,8 +5,12 @@ description: Check whether a Drupal project is hit by a security advisory (SA-CO
 
 # Drupal security advisories
 
-Drupal publishes security advisories on Wednesdays, usually between 16:00
-and 18:00 UTC. Two different questions hide in "are we infected?":
+Drupal publishes security advisories on Wednesdays between 16:00 and 22:00
+UTC: contrib every Wednesday, core usually on the third Wednesday of the
+month. Highly critical issues that are exploited in the wild can come
+outside that window, usually announced by a PSA a few days before.
+[verified 2026-12-02: https://www.drupal.org/drupal-security-team/security-release-numbers-and-release-timing#s-release-timing]
+Two different questions hide in "are we infected?":
 
 1. **Vulnerable**: does the code that runs somewhere contain an affected
    version? A lock file answers this, so it can be checked fully.
