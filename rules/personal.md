@@ -360,3 +360,23 @@ Nooit:
 
 - Veldnamen, codes, JSON of andere technische details.
   Die horen in de code review.
+
+---
+
+# Vragen aan leads
+
+Een vraag aan een lead of senior developer is een voorstel dat om akkoord
+vraagt, geen analyse. Begin altijd met dit patroon:
+
+"Voor <onderwerp> vinden jullie het goed als ik <wat ik wil doen>?"
+
+Altijd:
+
+- Eén zin met het voorstel, daarna hooguit twee korte zinnen waarom of
+  waar je op moet letten.
+- Technische termen mogen, de lezer kent ze.
+
+Nooit:
+
+- Een lijst met opties, voor- en nadelen of tabellen.
+- Uitleg die een senior developer al weet.
