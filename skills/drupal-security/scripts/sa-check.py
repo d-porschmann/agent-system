@@ -5,7 +5,8 @@ Usage:
   sa-check.py <repo> [--ref LABEL=REF ...] [--days N] [--json]
 
 Without --ref it checks HEAD. For every ref it reads composer.json and
-composer.lock straight from git, so nothing is checked out. Two sources:
+composer.lock straight from git, so nothing is checked out. A repo written
+as github:<owner>/<name> is read from GitHub instead. Two sources:
 
 - composer audit: every known advisory, old and new.
 - the drupal.org security feeds: advisories of the last N days (default 14),
@@ -34,6 +35,7 @@ FEEDS = [
     "https://www.drupal.org/security/contrib/rss.xml",
 ]
 DRUPAL_ORG = "https://packages.drupal.org/8/downloads"
+GITHUB = "github:"
 RISKS = ["Highly critical", "Critical", "Moderately critical", "Less critical", "Not critical"]
 # "Critical" also appears inside the other names, so look for it last.
 RISK_LOOKUP = sorted(RISKS, key=lambda risk: risk == "Critical")
@@ -43,8 +45,13 @@ OPS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge,
 
 
 def git_file(repo, ref, path):
-    result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"],
-                            capture_output=True, text=True)
+    # "github:<owner>/<name>" reads from GitHub, for sites that are not cloned.
+    if str(repo).startswith(GITHUB):
+        command = ["gh", "api", "-H", "Accept: application/vnd.github.raw",
+                   f"repos/{str(repo).removeprefix(GITHUB)}/contents/{path}?ref={ref}"]
+    else:
+        command = ["git", "-C", str(repo), "show", f"{ref}:{path}"]
+    result = subprocess.run(command, capture_output=True, text=True)
     return result.stdout if result.returncode == 0 else None
 
 

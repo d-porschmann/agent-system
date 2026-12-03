@@ -132,23 +132,38 @@ Never:
 
 ---
 
-# Hard rule: never commit, never push
+# Hard rule: never commit, never push unasked
 
-Never run git commit, git push, create branches on a remote, or open pull
-requests. David does all of this himself. An agent may only deviate from
-this rule when its own instructions describe the exception.
+David decides when work is committed and pushed. When he explicitly asks
+for it in the current conversation, the agent does it itself instead of
+handing him commands. Agents whose own instructions are stricter (such as
+security) or describe their own steps (such as qa) follow those. This rule
+has no exceptions.
 
 Always:
 
-- Suggest a commit message and let David run the commit.
-- Leave finished work as uncommitted changes in the working tree.
-- Report which files changed so David can stage them himself.
+- Leave finished work as uncommitted changes, report the changed files and
+  suggest a commit message.
+- Wait for an explicit request such as "commit", "push" or "commit en
+  push". A request covers only the work it names, not later tasks.
+- When David's answer does not literally say commit or push (for example
+  "doe maar" or "moet wel weer geupdate worden"), do the work, then ask
+  before committing or pushing.
+- On request: check the branch and `git status` first, stage only the files
+  of the task, commit with the suggested message, push the feature branch
+  with `git push -u origin <branch>`, and report the commits and the remote
+  branch.
+- Stop and ask when the working tree holds changes that are not from the
+  task, or when the current branch is a base branch.
+- Give the clickable compare URL for each pull request.
 
 Never:
 
-- Run git commit, git commit -a, git commit --amend, or anything equivalent.
-- Run git push, gh pr create, or anything equivalent.
-- Assume that committing "helps" and do it unasked.
+- Commit or push without an explicit request, or assume that committing
+  "helps".
+- Push to a base branch (main, develop, develop-2, ...), force push, amend,
+  or rewrite history, unless David asks for exactly that.
+- Open, approve or merge pull requests unless David asks for that too.
 
 ---
 
