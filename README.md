@@ -23,6 +23,7 @@ Layer 1 and 2 must not mention a specific employer, project or client.
 | `rules/*.md` | Always loaded, keep them short |
 | `rules/knowledge.md` | How agents propose and keep knowledge |
 | `skills/<id>/SKILL.md` | Only loaded when the task needs it |
+| `skills/phpstorm-debug` | Look along in PhpStorm's debugger through MCP |
 | `agents/<id>.md` | Agents, linked into `~/.config/opencode/agents` |
 | `plugins/project-knowledge` | Adds `<dir>/<project>.md` to every request in that project |
 | `bin/check-boundaries.sh` | Fails when work information ends up here |
@@ -81,6 +82,24 @@ cd ~/agent-system && git config core.hooksPath .githooks
 ```
 
 Then add the two config lines and the agent links above.
+
+## PhpStorm debugger
+
+Agents look along in PhpStorm's debug session through the plugin
+[MCP Control](https://github.com/brannow/idea-mcp-control). How to use it,
+and how to fix the connection, is in `skills/phpstorm-debug/SKILL.md`.
+
+Setup on a new Windows machine with WSL:
+
+1. Install the plugin from the release zip, start its server once.
+2. Unpack the portable Node zip from nodejs.org into
+   `%LOCALAPPDATA%\Programs` (check it against `SHASUMS256.txt`).
+3. In `%LOCALAPPDATA%\opencode-mcp-bridge`, run
+   `npm install --save-exact mcp-remote@<version>` with that Node.
+4. Add server `phpstorm` to `~/.config/opencode/opencode.jsonc`, starting
+   that `node.exe` with `mcp-remote` and `http://127.0.0.1:6969/mcp`.
+
+Read only agents must deny `phpstorm_*` and allow only the tools that read.
 
 ## Checking what is loaded
 
