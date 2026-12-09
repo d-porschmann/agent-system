@@ -210,6 +210,28 @@ Never:
 
 ---
 
+# Hard rule: search safely
+
+A search without a path once ran through the whole home folder, found its
+own output file again and again, and filled the disk. This rule has no
+exceptions.
+
+Always:
+
+- Use the built-in grep and glob tools to search files.
+- Give every shell search (`rg`, `find`, `grep`) an explicit path, and check
+  that a path from a variable is not empty before using it.
+- Write temporary output only to `/tmp/opencode`, never inside the folder
+  being searched.
+- Put a time limit (`timeout 60`) on shell searches over large folders.
+
+Never:
+
+- Search from `~` or `/` without a narrower path.
+- Send search output into a file inside the searched folder.
+
+---
+
 # Hard rule: explain it simply
 
 Every explanation must be understandable for someone without backend knowledge.
