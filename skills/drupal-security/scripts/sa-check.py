@@ -11,7 +11,8 @@ as github:<owner>/<name> is read from GitHub instead. Two sources:
 - composer audit: every known advisory, old and new.
 - the drupal.org security feeds: advisories of the last N days (default 14),
   with their risk level. A fresh advisory can show up here before composer
-  audit knows it.
+  audit knows it. Announcements (PSA) of upcoming critical releases are
+  listed on their own, since they do not name a module yet.
 
 Only reads. Fetch tags yourself first (git fetch --tags) when a ref is new.
 """
@@ -34,6 +35,9 @@ FEEDS = [
     "https://www.drupal.org/security/rss.xml",
     "https://www.drupal.org/security/contrib/rss.xml",
 ]
+# Public service announcements warn ahead of a critical release, before the
+# advisory and the affected module are known.
+PSA_FEED = "https://www.drupal.org/security/psa/rss.xml"
 DRUPAL_ORG = "https://packages.drupal.org/8/downloads"
 GITHUB = "github:"
 RISKS = ["Highly critical", "Critical", "Moderately critical", "Less critical", "Not critical"]
@@ -103,17 +107,22 @@ def field(description, label):
     return html.unescape(re.sub(r"<[^>]+>", " ", match.group(1))).strip() if match else ""
 
 
-def feed_advisories(days):
+def feed_items(url, days):
+    """Items of one feed from the last N days, with their publish date."""
     since = datetime.now(timezone.utc) - timedelta(days=days)
+    request = urllib.request.Request(url, headers={"User-Agent": "sa-check"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        root = ET.fromstring(response.read())
+    for item in root.iter("item"):
+        published = email.utils.parsedate_to_datetime(item.findtext("pubDate"))
+        if published >= since:
+            yield item, published
+
+
+def feed_advisories(days):
     found = []
     for url in FEEDS:
-        request = urllib.request.Request(url, headers={"User-Agent": "sa-check"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            root = ET.fromstring(response.read())
-        for item in root.iter("item"):
-            published = email.utils.parsedate_to_datetime(item.findtext("pubDate"))
-            if published < since:
-                continue
+        for item, published in feed_items(url, days):
             title = item.findtext("title")
             description = item.findtext("description") or ""
             risk = field(description, "Security risk")
@@ -129,6 +138,33 @@ def feed_advisories(days):
                 "exploited": "E:Exploit" in risk,
             })
     return found
+
+
+def feed_announcements(days):
+    """PSAs of the last N days. They name no module or version, so they
+    cannot be matched to a lock file and are shown on their own."""
+    found = []
+    for item, published in feed_items(PSA_FEED, days):
+        title = item.findtext("title")
+        # The first paragraph says what is coming and when.
+        summary = field(item.findtext("description") or "", "Description").split("\n")[0]
+        found.append({
+            "id": title.rsplit(" - ", 1)[-1].strip(),
+            "title": title,
+            "link": item.findtext("link"),
+            "date": published.strftime("%Y-%m-%d"),
+            "summary": re.sub(r"\s+([.,])", r"\1", " ".join(summary.split())),
+        })
+    return found
+
+
+def print_announcements(announcements):
+    if not announcements:
+        return
+    print("## Announcements (PSA)\n")
+    for a in announcements:
+        print(f"- [{a['id']}]({a['link']}) {a['date']}: {a['title']}. {a['summary']}")
+    print()
 
 
 def composer_audit(composer_json, composer_lock):
@@ -227,9 +263,10 @@ def print_table(title, hits):
     print()
 
 
-def print_markdown(repo, results, feed, days):
+def print_markdown(repo, results, feed, days, announcements=()):
     print(f"# Drupal security check: {Path(repo).resolve().name}\n")
     print(f"Feed window: last {days} days, {len(feed)} advisories published.\n")
+    print_announcements(announcements)
     for result in results:
         print(f"## {result['label']} ({result['ref']}), core {result['core'] or '?'}\n")
         if result["error"]:
@@ -259,13 +296,15 @@ def main():
 
     refs = [r.split("=", 1) if "=" in r else (r, r) for r in args.ref] or [("HEAD", "HEAD")]
     feed = feed_advisories(args.days)
+    announcements = feed_announcements(args.days)
     audits = {}
     results = [check_ref(args.repo, label, ref, feed, audits) for label, ref in refs]
 
     if args.json:
-        json.dump({"feed": feed, "results": results}, sys.stdout, indent=1)
+        json.dump({"feed": feed, "announcements": announcements, "results": results},
+                  sys.stdout, indent=1)
     else:
-        print_markdown(args.repo, results, feed, args.days)
+        print_markdown(args.repo, results, feed, args.days, announcements)
 
 
 if __name__ == "__main__":

@@ -22,7 +22,13 @@ Two different questions hide in "are we infected?":
 
 Use `scripts/sa-check.py` (next to this file). It reads `composer.lock` of a
 git ref without checking anything out, runs `composer audit` on it, and adds
-the drupal.org feeds of the last 14 days.
+the drupal.org feeds of the last 14 days (core, contrib and PSA). A PSA
+announces a critical release ahead of time without naming the module: report
+it first, with the release window, so time can be planned for it.
+`security/all/rss.xml` holds only the last 50 items, too few on a big
+release day, so the script reads the three separate feeds instead.
+[verified 2026-12-09: curl of all four feeds, 46 advisories on 2026-12-02]
+[team candidate]
 
 ```bash
 git -C <repo> fetch --tags --quiet

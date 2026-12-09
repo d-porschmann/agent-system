@@ -33,6 +33,11 @@ Ask David first, every time, and say what it will do:
   `count($items)` or `$entity->id()`.
 - `session_stop`: ends his session.
 
+Exception: when David asks you to debug yourself, you may add and remove
+your own breakpoints and step or continue in the session you started.
+Never remove or change his breakpoints, and `debug_evaluate` still only
+gets expressions that read.
+
 Read only agents only get the reading tools, enforced through
 `permissions` in their agent file.
 
@@ -49,6 +54,46 @@ Read only agents only get the reading tools, enforced through
 
 Do not dump the whole snapshot. Personal data in variables (names,
 addresses, ID numbers, tokens) stays out of the answer: summarise or mask.
+
+## How to debug yourself
+
+Only on a local site, and only when David asked for it.
+
+1. PhpStorm must listen for debug connections (phone icon, or Run > Start
+   Listening for PHP Debug Connections). You cannot turn that on. Check it
+   from WSL (only reads):
+   `powershell.exe -NoProfile -Command 'Get-NetTCPConnection -State Listen -LocalPort 9003'`
+2. Check that Xdebug is on and starts by itself:
+   `ddev exec 'php -i | grep -E "^xdebug\.(mode|start_with_request|client_host) "'`.
+   With `start_with_request => yes` every request connects, no trigger
+   cookie needed.
+3. Set a breakpoint: `breakpoint_add({ location: "path/to/File.php:123" })`.
+   The path is relative to the project open in PhpStorm. Note the ID it
+   returns, so you only remove your own.
+4. Fire the request in the background (`background: true`), because it
+   hangs until you continue: `curl -sk -o /dev/null -w "HTTP %{http_code}\n" -m 300 'https://<site>.ddev.site/<path>?debug-by-agent=1'`.
+   Set the breakpoint first, a request sent before it runs straight through.
+   A unique query parameter lets you check you stopped on your own request
+   (`$request->getRequestUri()`).
+5. `session_list`, then `debug_snapshot`. Read variables, step, move on.
+6. Clean up: remove your breakpoints first, then `debug_step({ action:
+   "continue" })` so the request finishes. Check with `breakpoint_list`
+   that only David's breakpoints remain.
+
+Pages that need a real browser (JavaScript forms, external logins) still
+need David to click. A logged in page may work with a one time link from
+`ddev drush uli`, not tested yet.
+
+From Drupal 11.4, the scaffolded `index.php` only returns a closure and
+Symfony Runtime calls the kernel (11.3 and older still call
+`$kernel->handle($request)` in `index.php` itself). A breakpoint that every
+request hits, in any version, is the line
+`$response = $this->getHttpKernel()->handle($request, $type, $catch);` in
+`DrupalKernel::handle()` (`core/lib/Drupal/Core/DrupalKernel.php`, find the
+line number with `grep -n`). There `$type` 1 is the main request
+(`HttpKernelInterface::MAIN_REQUEST`), 2 a sub request.
+[verified 2026-12-04: core/assets/scaffold/files/index.php on 11.3.x and
+11.4.x, breakpoint hit with curl on 11.4.14]
 
 ## How the connection works
 
