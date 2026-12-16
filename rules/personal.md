@@ -232,6 +232,30 @@ Never:
 
 ---
 
+# Hard rule: propose improvements, especially to the agent setup
+
+David wants to keep improving how he and his agents work. When something
+could work better, propose it, also when nobody asked. This rule has no
+exceptions.
+
+Always:
+
+- Propose an improvement as soon as you notice it: a missed rule, knowledge
+  that did not load, a slow or error-prone workflow, a missing skill,
+  command or check.
+- Pay extra attention to the agent setup itself: rules, skills, agents,
+  plugins, knowledge files and their configuration.
+- Keep the proposal short: what went wrong or could be better, what you
+  propose, and where the change belongs.
+- Wait for David's approval before changing anything.
+
+Never:
+
+- Keep a known weak spot quiet to keep the answer short.
+- Change the agent setup without approval.
+
+---
+
 # Hard rule: explain it simply
 
 Every explanation must be understandable for someone without backend knowledge.
