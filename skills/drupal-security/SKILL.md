@@ -10,13 +10,22 @@ UTC: contrib every Wednesday, core usually on the third Wednesday of the
 month. Highly critical issues that are exploited in the wild can come
 outside that window, usually announced by a PSA a few days before.
 [verified 2026-12-02: https://www.drupal.org/drupal-security-team/security-release-numbers-and-release-timing#s-release-timing]
-Two different questions hide in "are we infected?":
+Three different questions hide in "are we infected?":
 
 1. **Vulnerable**: does the code that runs somewhere contain an affected
    version? A lock file answers this, so it can be checked fully.
-2. **Compromised**: did someone actually use it? That needs logs and data of
+2. **Exploitable**: can an attacker reach the flaw in this setup? That
+   depends on the code that calls the affected part and on the server in
+   front of it (for example RoadRunner versus PHP-FPM behind nginx).
+   Check it per site, the same version can be exploitable on one site and
+   not on another.
+3. **Compromised**: did someone actually use it? That needs logs and data of
    the environment itself. Never answer this from code alone. Say what to
    check and who can check it.
+
+Per site, say which of these questions is answered, and say "not checked
+yet" where it is not. Never let a "yes" on question 1 sound like a "yes"
+on question 2. [verified 2026-12-16: Symfony 7.4.27 assessment]
 
 ## Checking
 
@@ -45,6 +54,13 @@ scripts/sa-check.py <repo> --ref live=<tag> --ref acceptance=<tag> --ref main=or
   module named `drupal/<x>` can share its name with a drupal.org project.
 - A fix that is on the main branch but not in the environment's tag means
   "waiting for a release", not "write a new fix".
+- Symfony, Twig and other PHP packages publish their own security releases,
+  outside the drupal.org feeds and not on a fixed day. `composer audit`
+  knows them right away through Packagist (`PKSA-` ids), the GitHub
+  Advisory Database can lag hours behind. So a Wednesday watch needs the
+  Packagist API (`https://packagist.org/api/security-advisories/`) as well
+  as the drupal.org feeds. [verified 2026-12-16: Symfony 7.4.27, composer
+  audit had it, GitHub had none of it] [team candidate]
 - In zsh, write `git show "${ref}:composer.lock"`, not `"$ref:composer.lock"`.
   zsh reads `:c` after a variable as a modifier, so the second form silently
   reads nothing. Count the packages found, so an empty read is not mistaken

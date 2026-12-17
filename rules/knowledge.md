@@ -19,6 +19,10 @@ under "Open questions".
 
 Always:
 
+- Before investigating or proposing a command, grep the knowledge files in
+  `~/agent-work` (`sites/`, `security/`, `deploy/`, `infra/`) for the
+  topic. Work started from home or across several projects does not get
+  a project knowledge file loaded automatically.
 - Write to a knowledge file only after David approved the proposal.
 - Keep entries short, and merge with or replace an existing entry instead of
   adding a near duplicate.

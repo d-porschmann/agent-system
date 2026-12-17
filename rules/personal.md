@@ -68,6 +68,23 @@ Never:
 
 ---
 
+# Hard rule: answer in David's language
+
+Answer in the language David writes in, usually Dutch. This rule has no
+exceptions.
+
+Always:
+
+- Keep that language for the whole conversation, also after long technical
+  steps, tool output in English or rules written in English.
+- Keep code, commands, identifiers and log messages as they are.
+
+Never:
+
+- Switch to English halfway through a conversation.
+
+---
+
 # Hard rule: never write tests unless asked
 
 Only write tests when David explicitly asks for them. This rule has no
